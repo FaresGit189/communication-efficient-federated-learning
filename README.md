@@ -3,11 +3,20 @@
 An independent, reproducible numerical study of how **local computation, communication frequency, and non-IID client data** influence federated learning on MNIST.
 
 
+
+## Verified real-MNIST pilot results (29 December 2026)
+
+All **12 real-MNIST experiments** (IID/non-IID × 1/3 local epochs × 3 seeds) succeeded in [GitHub Actions](https://github.com/FaresGit189/communication-efficient-federated-learning/actions/runs/52549905472). The pilot used 6,000 training images, 2,000 test images, five clients and six global rounds. **Mean final test accuracy:** IID E=1 **77.57%**, IID E=3 **85.18%**, non-IID E=1 **70.17%**, non-IID E=3 **79.00%**. All four conditions transferred approximately **24.42 MB** of modeled model-weight payload over six rounds; E=3 required substantially more local computation.
+
+![Measured pilot learning curves](reports/mnist_pilot_accuracy.svg)
+
+See the [full critical analysis](reports/research_report.md) and [round-level measured data](results/mnist_pilot_rounds.csv). These are **pilot findings**, not a full-scale or statistically conclusive benchmark. Original per-run CSV and configuration artifacts are available in the workflow run for 30 days.
+
 ## Start here: reviewer navigation and verification
 
 **[Reproducibility and interpretation guide](reports/REPRODUCIBILITY.md)** explains the repository layout, Windows setup, verification commands, experimental outputs, scientific interpretation, and limitations. **[Research report](reports/research_report.md)** contains the research question, mathematical formulation, and experimental protocol.
 
-The project includes offline unit/integration tests run by [GitHub Actions](.github/workflows/tests.yml). These do **not** establish that the MNIST dataset can download or that the full study has completed. Run the MNIST smoke test described in the guide, then execute the four-condition experiment and publish only measured results.
+The project includes offline unit/integration tests run by [GitHub Actions](.github/workflows/tests.yml). The separate MNIST research workflow has now completed 12 successful real-data pilot runs. Full-dataset experiments and independent Windows verification remain future work.
 
 ## Research question
 How does increasing local training between communication rounds change the relationship between test accuracy and communication volume, and does the relationship differ under heterogeneous client data?
