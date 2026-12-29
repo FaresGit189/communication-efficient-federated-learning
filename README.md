@@ -4,6 +4,12 @@ An independent, reproducible numerical study of how **local computation, communi
 
 
 
+## Full MNIST results — all 60,000 training and 10,000 test images
+
+**12/12 full-dataset jobs succeeded** ([verified GitHub Actions run](https://github.com/FaresGit189/communication-efficient-federated-learning/actions/runs/52550852552)). After 12 FedAvg rounds, mean test accuracy across three seeds was **93.39% (IID, E=1)**, **96.09% (IID, E=3)**, **91.39% (non-IID, E=1)**, and **94.40% (non-IID, E=3)**. All conditions incurred approximately **48.85 MB** of modeled model-weight communication. The higher-local-epoch conditions also performed more computation.
+
+Read the [full-dataset critical analysis](reports/research_report.md#8-full-mnist-validation-measured-results-29-december-2026) and [144 measured round records](results/mnist_full_rounds.csv). The previous 6,000/2,000-image pilot remains below as preliminary work. **Do not conflate pilot and full-dataset results.**
+
 ## Verified real-MNIST pilot results (29 December 2026)
 
 All **12 real-MNIST experiments** (IID/non-IID × 1/3 local epochs × 3 seeds) succeeded in [GitHub Actions](https://github.com/FaresGit189/communication-efficient-federated-learning/actions/runs/52549905472). The pilot used 6,000 training images, 2,000 test images, five clients and six global rounds. **Mean final test accuracy:** IID E=1 **77.57%**, IID E=3 **85.18%**, non-IID E=1 **70.17%**, non-IID E=3 **79.00%**. All four conditions transferred approximately **24.42 MB** of modeled model-weight payload over six rounds; E=3 required substantially more local computation.
