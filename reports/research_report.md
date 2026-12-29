@@ -1,6 +1,6 @@
 # Communication-Efficient Federated Learning for Handwritten Digit Recognition
 
-**Status:** Real-MNIST pilot completed successfully: 12/12 GitHub-hosted runs; quantitative results below. Further full-data validation remains outstanding.
+**Status:** Full MNIST evaluation and pilot completed successfully: 24/24 GitHub-hosted experimental jobs across both stages; full-dataset results below.
 
 ## Abstract
 This study investigates the trade-off between communication volume and classification accuracy in federated learning. A five-client FedAvg simulation trains a handwritten-digit classifier on MNIST under IID and Dirichlet label-skew partitions. Local training epochs are varied while model architecture, optimizer and sample budget are controlled. A completed 12-run MNIST pilot provides measured results and a preliminary comparison; larger-scale experiments remain necessary.
@@ -72,6 +72,29 @@ Run all 60,000 training and 10,000 test examples, extend training to 20–50 rou
 
 The [MNIST research pilot workflow](../.github/workflows/mnist-research.yml) runs 12 independently configured real-MNIST experiments on GitHub-hosted CPU runners and uploads each run's `config.json` and `metrics.csv` as workflow artifacts. The dataset is fetched at runtime using torchvision. Artifacts are retained for 30 days. All 12 jobs succeeded; the reported summary was computed from their round-by-round stdout logs. The original uploaded CSV/config artifacts should also be archived outside GitHub Actions for long-term preservation. CI tests and synthetic integration tests are separate from this empirical study.
 
-## Full-dataset validation (initiated 29 December 2026)
+## 8. Full-MNIST validation: measured results (29 December 2026)
 
-A separate [full-MNIST workflow](https://github.com/FaresGit189/communication-efficient-federated-learning/actions/runs/52550852552) has been launched to use **all 60,000 training images and all 10,000 test images**, with 5 clients, 12 communication rounds, IID versus Dirichlet alpha 0.3, 1 versus 3 local epochs, and seeds 42/43/44 (12 full-dataset jobs). The full study is distinct from the 6,000/2,000-image pilot above. **Results are pending; the pilot's percentages must not be described as full-dataset results.** Each full-dataset job will upload its measured configuration and per-round CSV as a GitHub Actions artifact.
+The [full-MNIST execution](https://github.com/FaresGit189/communication-efficient-federated-learning/actions/runs/52550852552) completed **12/12 successful jobs**. Each job trained using **all 60,000 official MNIST training images**, evaluated on **all 10,000 official test images**, with 5 simulated clients, 12 FedAvg rounds, learning rate 0.05, batch size 64, and seeds 42, 43, 44. Conditions varied IID versus Dirichlet label skew (alpha 0.3), and 1 versus 3 local SGD epochs. [Round-by-round measured results](../results/mnist_full_rounds.csv) contain **144 round observations** transcribed from GitHub job logs; original `metrics.csv` and `config.json` files were uploaded as job artifacts.
+
+| Distribution | Local epochs | Final test accuracy, mean ± sample SD (3 seeds) | Final mean test loss | Modeled total payload |
+|---|---:|---:|---:|---:|
+| IID | 1 | **93.39% ± 0.09 pp** | 0.2324 | 48.85 MB |
+| IID | 3 | **96.09% ± 0.08 pp** | 0.1340 | 48.85 MB |
+| Non-IID (Dirichlet α=0.3) | 1 | **91.39% ± 0.88 pp** | 0.2892 | 48.85 MB |
+| Non-IID (Dirichlet α=0.3) | 3 | **94.40% ± 0.75 pp** | 0.1850 | 48.85 MB |
+
+Accuracy uncertainties are sample standard deviations across only three runs, **not** confidence intervals. MB is decimal (10^6 bytes), and includes model-weight upload and download payloads only. The 48.85 MB communication figure applies to all four conditions because the model size, client count and number of rounds are identical.
+
+### 8.1 Comparative analysis
+
+At equal modeled communication cost after 12 rounds, three local epochs increased mean test accuracy by **2.70 percentage points** under IID partitioning (96.09% versus 93.39%) and **3.01 points** under non-IID partitioning (94.40% versus 91.39%). However, E=3 entails approximately triple the local training passes, so this is an **accuracy-per-model-byte** improvement, not demonstrated improvement in energy, compute efficiency, or wall-clock time.
+
+At E=1, non-IID partitioning reduced mean accuracy by **2.00 percentage points** relative to IID; at E=3, the gap was **1.69 points**. Non-IID outcomes varied substantially more across seeds (0.75–0.88 pp sample SD) than IID (0.08–0.09 pp). This supports a descriptive claim that label-skew partitions can make outcomes less consistent, not a formal causal attribution to any particular mechanism.
+
+The earlier pilot's lower accuracies should not be confused with the full-dataset results: the pilot used one tenth of the training data and half the rounds. Differences between stages therefore **cannot isolate the effect of dataset size**, because training duration changed simultaneously.
+
+### 8.2 Validity and next steps
+
+These experiments use a complete standard benchmark, multiple random seeds, and independently logged runs. Remaining limits are important: only three seeds; a single MLP architecture; one optimizer and learning rate; no real client/network deployment; full client participation; label skew as the sole heterogeneity model; and no direct timing, bandwidth, energy or device-level measurements. Communication costs are calculated model payloads, not observed network traffic. The shared official test set is not used for local training.
+
+For publication-level robustness, add centralized training and random-baseline comparisons, multiple Dirichlet alpha values, 5–10 seeds, client-level class histograms, wall-clock and optimizer-step accounting, and uncertainty estimates appropriate to the experimental design. Do not claim statistical significance from three seeds alone.
