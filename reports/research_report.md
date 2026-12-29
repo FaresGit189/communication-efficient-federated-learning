@@ -3,7 +3,7 @@
 **Status:** Full MNIST evaluation and pilot completed successfully: 24/24 GitHub-hosted experimental jobs across both stages; full-dataset results below.
 
 ## Abstract
-This study investigates the trade-off between communication volume and classification accuracy in federated learning. A five-client FedAvg simulation trains a handwritten-digit classifier on MNIST under IID and Dirichlet label-skew partitions. Local training epochs are varied while model architecture, optimizer and sample budget are controlled. A completed 12-run MNIST pilot provides measured results and a preliminary comparison; larger-scale experiments remain necessary.
+This study investigates the trade-off between communication volume and classification accuracy in federated learning. A five-client FedAvg simulation trains a handwritten-digit classifier on MNIST under IID and Dirichlet label-skew partitions. Local training epochs are varied while model architecture, optimizer and sample budget are controlled. A completed 12-run pilot and a separate 12-run full-dataset evaluation provide measured evidence across IID and non-IID partitions. The full-dataset evaluation uses all 60,000 training and 10,000 test images; additional controls and replication remain valuable.
 
 ## 1. Introduction
 Federated learning trains a shared model from decentralized client datasets without transferring raw examples to a central server. Communication cost and client heterogeneity can affect convergence. This study evaluates those effects in a controlled simulation.
@@ -15,10 +15,10 @@ Federated learning trains a shared model from decentralized client datasets with
 ## 2. Mathematical model
 Let K be the number of clients, D_k each local dataset, n_k = |D_k|, N = Σ_k n_k. We minimize F(w) = Σ_k (n_k/N) F_k(w), where F_k(w) is mean cross-entropy loss on client k. At round t, each client receives w_t, performs E local epochs of SGD, and returns w_(t+1)^k. The server computes w_(t+1) = Σ_k (n_k/N) w_(t+1)^k.
 
-Our modeled communication cost after R rounds with full participation is C(R) = 2 R K B bytes, where B is the serialized tensor payload size estimated as the sum of state tensor sizes. Transport overhead is excluded.
+Our modeled communication cost after R rounds with full participation is C(R) = 2 R K B bytes, where B is the uncompressed state-tensor payload size, computed as the sum of tensor element counts multiplied by element sizes (not the actual serialized file or network packet size). Transport overhead is excluded.
 
 ## 3. Experimental design
-Dataset: MNIST, official held-out test split. Model: two-layer MLP (784–128–10). Five clients. Pilot conditions: IID vs Dirichlet alpha=0.3, and E=1 vs E=3 local epochs. Fixed SGD learning rate 0.05, batch size 64, seed 42 for initial run; replicate seeds 43 and 44. Automated research pilot uses the first 6,000 training examples and first 2,000 test examples, six global rounds, seeds 42/43/44 (12 runs). These are a deterministic subset of MNIST rather than a class-stratified random subsample. Full-data experiments should be run for stronger conclusions.
+Dataset: MNIST, official held-out test split. Model: two-layer MLP (784–128–10). Five clients. Pilot conditions: IID vs Dirichlet alpha=0.3, and E=1 vs E=3 local epochs. Fixed SGD learning rate 0.05, batch size 64, seed 42 for initial run; replicate seeds 43 and 44. Automated research pilot uses the first 6,000 training examples and first 2,000 test examples, six global rounds, seeds 42/43/44 (12 runs). These are a deterministic subset of MNIST rather than a class-stratified random subsample. The subsequent full-dataset evaluation, reported in Section 8, uses all 60,000 training and 10,000 test images and 12 global rounds.
 
 **Fairness caveat:** At equal communication rounds, E=3 uses approximately three times as many local training epochs as E=1. Compare both accuracy vs communication and accuracy vs total local optimization work.
 
@@ -62,7 +62,7 @@ For this full-participation simulation, cumulative payload cost is `2 × rounds 
 7. **Test reuse:** repeated inspection of the same test subset can lead to informal tuning bias. A validation split should be used for model selection in expanded studies.
 
 ### Recommended next experiment
-Run all 60,000 training and 10,000 test examples, extend training to 20–50 rounds, use at least five seeds, log client label distributions, local SGD steps and wall-clock time, and compare against a centralized baseline and a no-federation baseline. Evaluate multiple Dirichlet alpha values and target-accuracy communication budgets. Treat this pilot as preliminary evidence rather than a completed generalizable claim.
+The full-dataset study has already been completed (Section 8). For stronger evidence, extend training to 20–50 rounds, use at least five seeds, log client label distributions, local SGD steps and wall-clock time, and compare against centralized training and a no-federation baseline. Evaluate multiple Dirichlet alpha values and target-accuracy communication budgets. Treat the pilot as preliminary evidence, and the full-data study as a completed but bounded evaluation.
 
 ## 6. References
 1. McMahan, B. et al. (2017). Communication-Efficient Learning of Deep Networks from Decentralized Data. AISTATS.
