@@ -1,9 +1,9 @@
 # Communication-Efficient Federated Learning for Handwritten Digit Recognition
 
-**Status:** Real-MNIST pilot launched via GitHub Actions; results pending verification and analysis.
+**Status:** Real-MNIST pilot completed successfully: 12/12 GitHub-hosted runs; quantitative results below. Further full-data validation remains outstanding.
 
 ## Abstract
-This study investigates the trade-off between communication volume and classification accuracy in federated learning. A five-client FedAvg simulation trains a handwritten-digit classifier on MNIST under IID and Dirichlet label-skew partitions. Local training epochs are varied while model architecture, optimizer and sample budget are controlled. Quantitative results will be inserted after experiments are executed.
+This study investigates the trade-off between communication volume and classification accuracy in federated learning. A five-client FedAvg simulation trains a handwritten-digit classifier on MNIST under IID and Dirichlet label-skew partitions. Local training epochs are varied while model architecture, optimizer and sample budget are controlled. A completed 12-run MNIST pilot provides measured results and a preliminary comparison; larger-scale experiments remain necessary.
 
 ## 1. Introduction
 Federated learning trains a shared model from decentralized client datasets without transferring raw examples to a central server. Communication cost and client heterogeneity can affect convergence. This study evaluates those effects in a controlled simulation.
@@ -22,18 +22,47 @@ Dataset: MNIST, official held-out test split. Model: two-layer MLP (784–128–
 
 **Fairness caveat:** At equal communication rounds, E=3 uses approximately three times as many local training epochs as E=1. Compare both accuracy vs communication and accuracy vs total local optimization work.
 
-## 4. Results
-**Pending experiment execution.** Insert measured summary table, plots, uncertainty across seeds and configuration details. Never treat hypotheses as findings.
+## 4. Measured results — completed real-MNIST pilot
 
-| Condition | Final accuracy | Cumulative MB | Notes |
-|---|---:|---:|---|
-| IID, E=1 | TBD | TBD | |
-| IID, E=3 | TBD | TBD | |
-| Non-IID, E=1 | TBD | TBD | |
-| Non-IID, E=3 | TBD | TBD | |
+All **12/12** GitHub Actions jobs completed successfully on 29 December 2026 ([execution record](https://github.com/FaresGit189/communication-efficient-federated-learning/actions/runs/52549905472)). The experiment used 6,000 MNIST training examples, 2,000 official MNIST test examples, 5 simulated clients, 6 FedAvg rounds, SGD learning rate 0.05, batch size 64, and three random seeds (42, 43, 44). Dirichlet label-skew alpha was 0.3. Every job downloaded genuine MNIST through torchvision and uploaded its raw `metrics.csv` and `config.json` to GitHub Actions artifacts. The version-controlled [round-by-round dataset](../results/mnist_pilot_rounds.csv) is a four-decimal transcription of the job logs (72 measured rounds), not synthetic measurements. The original full-precision artifacts are retained temporarily by GitHub Actions.
 
-## 5. Discussion and limitations
-To complete after reviewing data: discuss whether increasing E reduces communication to target accuracy, whether non-IID clients worsen convergence, how seed variation changes conclusions, and whether results agree with the initial hypothesis. Limitations: full client participation, synthetic partitioning, one model family, no latency simulation, approximate byte counts, no privacy guarantee, and no decentralized peer-to-peer protocol.
+| Client partition | Local epochs | Final accuracy, mean ± sample SD (n=3) | Final test loss, mean (approx.) | Modeled communication |
+|---|---:|---:|---:|---:|
+| IID | 1 | **77.57% ± 0.24 pp** | 0.979 | 24.42 MB |
+| IID | 3 | **85.18% ± 0.28 pp** | 0.533 | 24.42 MB |
+| Dirichlet α=0.3 | 1 | **70.17% ± 1.68 pp** | 1.065 | 24.42 MB |
+| Dirichlet α=0.3 | 3 | **79.00% ± 3.85 pp** | 0.696 | 24.42 MB |
+
+SD is the **sample standard deviation of the three final accuracies**, not a confidence interval. Accuracy and loss are evaluated on the same fixed 2,000-example MNIST test subset. Loss averages are rounded from four-decimal logged values. MB uses decimal units (10^6 bytes).
+
+**Measured accuracy differences at six rounds:**
+- Increasing local epochs from 1 to 3 improved mean final accuracy by **7.62 percentage points** for IID and **8.83 points** for non-IID, at the same *modeled* number of communication bytes.
+- Holding epochs at 1, label-skew reduced mean final accuracy by **7.40 points** compared with IID; at 3 epochs the difference was **6.18 points**.
+- The non-IID E=3 condition had much greater between-seed variability (3.85 pp SD) than IID E=3 (0.28 pp SD), consistent with partition sensitivity, but three seeds are insufficient for precise uncertainty estimates.
+
+**Communication to 75% test accuracy:** IID E=3 reached 75% in round 2 for all seeds (about **8.14 MB**). IID E=1 reached it in rounds 5, 6, and 6 (about **20.35–24.42 MB**). Non-IID E=3 reached it in rounds 4, 6, and 5 (about **16.28–24.42 MB**). Non-IID E=1 **did not reach 75%** within the six-round observation window; its required communication is unknown, not zero or infinite.
+
+## 5. Discussion, interpretation, and limitations
+
+### Interpretation
+The pilot supports the *within-six-round* claim that more local computation can improve accuracy per transmitted model byte in both tested partition settings. This is not an unqualified efficiency gain: E=3 performs roughly triple the local training passes per round compared with E=1, and CPU time, energy, memory pressure, and device heterogeneity were **not measured**. A fair system-level comparison must account for compute and communication together.
+
+The IID–non-IID performance gap is compatible with client drift under label imbalance, but the present experiment cannot isolate drift mechanistically or prove it causes the observed gap. Dirichlet partitions also change client dataset sizes, affecting optimization and aggregation. The notably variable non-IID E=3 outcomes reinforce that a single favorable seed would give an overconfident picture.
+
+### Communication accounting
+For this full-participation simulation, cumulative payload cost is `2 × rounds × 5 clients × model_bytes`. At six rounds it was approximately **24.42 MB** for every condition. This includes uploads and downloads of uncompressed model state tensors, and excludes network protocol headers, optimizer state, transport retries, serialization overhead, latency, and setup. It is **not** a measurement of network traffic, throughput, or wall-clock communication.
+
+### Threats to validity
+1. **Limited training scale:** only the first 6,000 of 60,000 MNIST training samples, first 2,000 of 10,000 test samples, and six rounds; this is a pilot rather than a full benchmark.
+2. **Statistical uncertainty:** three random seeds and one fixed test subset. Differences are descriptive, not statistically conclusive.
+3. **Compute confounding:** E=3 spends more computation per round. Equal-byte comparisons are not equal-FLOP or equal-wall-time comparisons.
+4. **Simulation realism:** all clients participate every round, and client updates are centrally simulated; there are no real distributed devices, bandwidth constraints, failures, privacy guarantees, or secure aggregation.
+5. **Data heterogeneity:** Dirichlet alpha=0.3 models label skew only; it does not span feature shift, domain shift, or temporal drift.
+6. **Model and hyperparameter scope:** one small MLP, one learning rate and batch size; results may not generalize to other models or datasets.
+7. **Test reuse:** repeated inspection of the same test subset can lead to informal tuning bias. A validation split should be used for model selection in expanded studies.
+
+### Recommended next experiment
+Run all 60,000 training and 10,000 test examples, extend training to 20–50 rounds, use at least five seeds, log client label distributions, local SGD steps and wall-clock time, and compare against a centralized baseline and a no-federation baseline. Evaluate multiple Dirichlet alpha values and target-accuracy communication budgets. Treat this pilot as preliminary evidence rather than a completed generalizable claim.
 
 ## 6. References
 1. McMahan, B. et al. (2017). Communication-Efficient Learning of Deep Networks from Decentralized Data. AISTATS.
@@ -41,4 +70,4 @@ To complete after reviewing data: discuss whether increasing E reduces communica
 
 ## 7. Execution provenance
 
-The [MNIST research pilot workflow](../.github/workflows/mnist-research.yml) runs 12 independently configured real-MNIST experiments on GitHub-hosted CPU runners and uploads each run's `config.json` and `metrics.csv` as workflow artifacts. The dataset is fetched at runtime using torchvision. Artifacts are retained for 30 days; conclusions must not be written until runs succeed and the raw outputs have been inspected. CI tests and synthetic integration tests are separate from this empirical study.
+The [MNIST research pilot workflow](../.github/workflows/mnist-research.yml) runs 12 independently configured real-MNIST experiments on GitHub-hosted CPU runners and uploads each run's `config.json` and `metrics.csv` as workflow artifacts. The dataset is fetched at runtime using torchvision. Artifacts are retained for 30 days. All 12 jobs succeeded; the reported summary was computed from their round-by-round stdout logs. The original uploaded CSV/config artifacts should also be archived outside GitHub Actions for long-term preservation. CI tests and synthetic integration tests are separate from this empirical study.
