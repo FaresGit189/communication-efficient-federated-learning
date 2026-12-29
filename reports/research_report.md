@@ -71,3 +71,7 @@ Run all 60,000 training and 10,000 test examples, extend training to 20–50 rou
 ## 7. Execution provenance
 
 The [MNIST research pilot workflow](../.github/workflows/mnist-research.yml) runs 12 independently configured real-MNIST experiments on GitHub-hosted CPU runners and uploads each run's `config.json` and `metrics.csv` as workflow artifacts. The dataset is fetched at runtime using torchvision. Artifacts are retained for 30 days. All 12 jobs succeeded; the reported summary was computed from their round-by-round stdout logs. The original uploaded CSV/config artifacts should also be archived outside GitHub Actions for long-term preservation. CI tests and synthetic integration tests are separate from this empirical study.
+
+## Full-dataset validation (initiated 29 December 2026)
+
+A separate [full-MNIST workflow](https://github.com/FaresGit189/communication-efficient-federated-learning/actions/runs/52550852552) has been launched to use **all 60,000 training images and all 10,000 test images**, with 5 clients, 12 communication rounds, IID versus Dirichlet alpha 0.3, 1 versus 3 local epochs, and seeds 42/43/44 (12 full-dataset jobs). The full study is distinct from the 6,000/2,000-image pilot above. **Results are pending; the pilot's percentages must not be described as full-dataset results.** Each full-dataset job will upload its measured configuration and per-round CSV as a GitHub Actions artifact.
