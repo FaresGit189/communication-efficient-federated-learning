@@ -2,6 +2,13 @@
 
 An independent, reproducible numerical study of how **local computation, communication frequency, and non-IID client data** influence federated learning on MNIST.
 
+
+## Start here: reviewer navigation and verification
+
+**[Reproducibility and interpretation guide](reports/REPRODUCIBILITY.md)** explains the repository layout, Windows setup, verification commands, experimental outputs, scientific interpretation, and limitations. **[Research report](reports/research_report.md)** contains the research question, mathematical formulation, and experimental protocol.
+
+The project includes offline unit/integration tests run by [GitHub Actions](.github/workflows/tests.yml). These do **not** establish that the MNIST dataset can download or that the full study has completed. Run the MNIST smoke test described in the guide, then execute the four-condition experiment and publish only measured results.
+
 ## Research question
 How does increasing local training between communication rounds change the relationship between test accuracy and communication volume, and does the relationship differ under heterogeneous client data?
 
